@@ -1,0 +1,23 @@
+workflows:
+  android-apk:
+    name: BT Music Apple Style APK
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      vars:
+        GRADLE_VERSION: '8.9'
+      java: 17
+    scripts:
+      - name: Install Gradle
+        script: |
+          curl -L --fail -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          export PATH="/tmp/gradle-${GRADLE_VERSION}/bin:$PATH"
+          gradle --version
+      - name: Build debug APK
+        script: |
+          export PATH="/tmp/gradle-${GRADLE_VERSION}/bin:$PATH"
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          gradle --no-daemon assembleDebug
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
